@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
+using Json_Handler;
 
 namespace Study_Session_Package
 {
@@ -29,27 +30,12 @@ namespace Study_Session_Package
 
         private void LoadPreviousSessions()
         {
-            try
-            {
-                using StreamReader document = new StreamReader(_usedJson);
-                _studySessions = JsonSerializer.Deserialize<Dictionary<int, StudySession>>(document.ReadToEnd())
-                    ?? throw new NullReferenceException("Json deserialization returned null!");
-            }
-
-            catch (FileNotFoundException e) { }
-
-            finally
-            {
-                AdjustNextId();
-            }
+            _studySessions = JsonHandler.ReadFrom(_usedJson, out int corruptedEntries);
         }
 
         private void SaveCurrentSessions()
         {
-            string toWrite = JsonSerializer.Serialize<Dictionary<int, StudySession>>(_studySessions);
-
-            using StreamWriter document = new StreamWriter(_usedJson, append: false);
-            document.WriteLine(toWrite);
+            JsonHandler.SaveTo(_usedJson, _studySessions);
         }
 
         private void AdjustNextId()
@@ -74,7 +60,7 @@ namespace Study_Session_Package
             if (!_studySessions.ContainsKey(newSession.ID))
                 throw new ArgumentException("Corresponding session was not found!");
 
-            _studySessions[newSession.ID] = newSession with { };
+            _studySessions[newSession.ID] = newSession;
             OnStudySessionsChange?.Invoke();
         }
 
@@ -98,7 +84,7 @@ namespace Study_Session_Package
         public StudySession GetSingleSession(int id)
         {
             if (_studySessions.ContainsKey(id))
-                return _studySessions[id] with { };
+                return _studySessions[id];
 
             throw new ArgumentException("Session with such ID was not found");
         }
@@ -121,7 +107,7 @@ namespace Study_Session_Package
 
             foreach(var entry in _studySessions)
             {
-                result.Add(entry.Key, entry.Value with { } );
+                result.Add(entry.Key, entry.Value);
             }
 
             return result;
