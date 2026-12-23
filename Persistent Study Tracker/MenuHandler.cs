@@ -142,7 +142,7 @@ namespace Persistent_Study_Tracker
             Console.WriteLine();
             Console.Write("Enter ID of the session you would like to change or 0 to return to the Main Menu: ");
             string input = Console.ReadLine() ?? string.Empty;
-            while (!int.TryParse(input, out id) && (id != 0 || !_manager.TryGetSingleSession(id, out session)))
+            while (!int.TryParse(input, out id) || (id != 0 && !_manager.TryGetSingleSession(id, out session)))
             {
                 Console.Write("Invalid input. Please enter a valid session ID or 0 to return to the Main Menu: ");
                 input = Console.ReadLine() ?? string.Empty;

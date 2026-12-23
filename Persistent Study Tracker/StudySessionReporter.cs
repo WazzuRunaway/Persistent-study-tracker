@@ -59,7 +59,7 @@ namespace Study_Session_Package
 
             foreach(var group in topicGroups)
             {
-                summary.Append($"- {group.Topic}: {group.TotalDuration} minutes" + Environment.NewLine);
+                summary.Append($" - {group.Topic}: {group.TotalDuration} minutes" + Environment.NewLine);
             }
 
             return summary.ToString();

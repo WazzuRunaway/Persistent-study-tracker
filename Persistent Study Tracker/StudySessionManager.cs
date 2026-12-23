@@ -46,9 +46,6 @@ namespace Study_Session_Package
 
         public void SaveCurrentSessions()
         {
-            if (!File.Exists(_usedJson))
-                File.Create(_usedJson);
-
             JsonHandler.SaveTo(_usedJson, _studySessions);
         }
 

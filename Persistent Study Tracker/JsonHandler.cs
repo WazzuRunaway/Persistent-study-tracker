@@ -12,11 +12,21 @@ namespace Json_Handler
         {
             Dictionary<int, StudySession> result = new Dictionary<int, StudySession>();
 
+            string? content = null;
+
             using (StreamReader document = new StreamReader(path))
             {
-                result = JsonSerializer.Deserialize<Dictionary<int, StudySession>>(document.ReadToEnd())
-                    ?? throw new NullReferenceException("Json deserialization returned null!");
+                 content = document.ReadToEnd();
             }
+
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                corruptedEntries = 0;
+                return result;
+            }
+                
+            result = JsonSerializer.Deserialize<Dictionary<int, StudySession>>(content)
+                ?? throw new NullReferenceException("Json deserialization returned null!");
 
             List<int> toDelete = new List<int>();
 
@@ -36,7 +46,7 @@ namespace Json_Handler
 
         public static void SaveTo(string path, Dictionary<int, StudySession> studySessions)
         {
-            string rollback = File.ReadAllText(path);
+            string? rollback = File.Exists(path) ? File.ReadAllText(path) : null;
 
             try
             {
