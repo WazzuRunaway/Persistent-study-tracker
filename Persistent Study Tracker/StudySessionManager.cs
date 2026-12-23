@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 
-namespace Study_Session_Creation
+namespace Study_Session_Package
 {
     internal class StudySessionManager
     {
@@ -14,14 +14,14 @@ namespace Study_Session_Creation
 
         public event Action OnStudySessionsChange;
 
-        public StudySessionManager(int currentLastId, string jsonPath)
+        public StudySessionManager(string jsonPath)
         {
-            _nextId = currentLastId + 1;
             _usedJson = jsonPath;
 
             _studySessions = new();
 
             LoadPreviousSessions();
+
 
             OnStudySessionsChange += () => SaveCurrentSessions();
             OnStudySessionsChange += AdjustNextId;
@@ -35,7 +35,13 @@ namespace Study_Session_Creation
                 _studySessions = JsonSerializer.Deserialize<Dictionary<int, StudySession>>(document.ReadToEnd())
                     ?? throw new NullReferenceException("Json deserialization returned null!");
             }
-            catch (FileNotFoundException e) { }          
+
+            catch (FileNotFoundException e) { }
+
+            finally
+            {
+                AdjustNextId();
+            }
         }
 
         private void SaveCurrentSessions()
@@ -48,7 +54,10 @@ namespace Study_Session_Creation
 
         private void AdjustNextId()
         {
-            _nextId = _studySessions.Keys.Max() + 1;
+            if (_studySessions.Count == 0)
+                _nextId = 1;
+            else
+                _nextId = _studySessions.Keys.Max() + 1;
         }
 
         public void RecordNewSession(string topic, DateTimeOffset atStarted, uint durationMinutes, string? notes = null)

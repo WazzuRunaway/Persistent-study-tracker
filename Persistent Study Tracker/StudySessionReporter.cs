@@ -18,7 +18,7 @@ namespace Study_Session_Package
 
         public static string ListFilteredByTopicSessions(Dictionary<int, StudySession> sessions, params string[] topics)
         {
-            Predicate<StudySession> filter = (session) => topics.Length == 0 || topics.Contains(session.Topic);
+            Predicate<StudySession> filter = (session) => topics.Length == 0 || topics.Contains(session.Topic, StringComparer.OrdinalIgnoreCase);
 
             return ListSessions(sessions, filter);
         }
@@ -41,7 +41,9 @@ namespace Study_Session_Package
         public static string GetSummaryString(Dictionary<int, StudySession> sessions)
         {
             if (sessions.Count == 0)
-                return "No study sessions have been recorded yet.";
+                return "No study sessions have been recorded yet." + Environment.NewLine +
+                    "Total sessions: 0" + Environment.NewLine +
+                    "Total study minutes: 0" + Environment.NewLine;
 
             StringBuilder summary = new StringBuilder(capacity: 200);
 

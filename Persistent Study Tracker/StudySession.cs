@@ -3,17 +3,26 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json.Serialization;
 
-namespace Study_Session_Creation
+namespace Study_Session_Package
 {
     public record StudySession
     {
-        public int ID { get; init; }
+        private int _id;
+        public int ID { 
+            get => _id;
+            init {
+                if (value <= 0)
+                    throw new ArgumentException("The session ID must be a positive number!");
+
+                _id = value;
+            } 
+        }
 
         private string _topic;
         public string Topic
         {
             get => _topic;
-            set
+            init
             {
                 if (string.IsNullOrWhiteSpace(value))
                     throw new ArgumentException("The topic cannot be empty or null!");
@@ -22,14 +31,13 @@ namespace Study_Session_Creation
             }
         }
 
-        [JsonInclude]
-        public DateTimeOffset StartedAt;
+        public DateTimeOffset StartedAt { get; init; }
 
         private uint _duration;
         public uint DurationMinutes
         {
             get => _duration;
-            set
+            init
             {
                 if (value == 0)
                     throw new ArgumentException("The session duration must be a positive number!");
@@ -45,7 +53,7 @@ namespace Study_Session_Creation
         public string Notes
         {
             get => _notes;
-            set
+            init
             {
                 if (value is null)
                     _notes = "";
