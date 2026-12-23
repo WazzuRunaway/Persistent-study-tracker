@@ -22,7 +22,7 @@ namespace Study_Session_Package
             _studySessions = new();
 
             LoadPreviousSessions();
-
+            AdjustNextId();
 
             OnStudySessionsChange += () => SaveCurrentSessions();
             OnStudySessionsChange += AdjustNextId;
@@ -30,11 +30,25 @@ namespace Study_Session_Package
 
         private void LoadPreviousSessions()
         {
-            _studySessions = JsonHandler.ReadFrom(_usedJson, out int corruptedEntries);
+            try
+            {
+                _studySessions = JsonHandler.ReadFrom(_usedJson, out int corruptedEntries);
+            }
+            catch (FileNotFoundException)
+            {
+                _studySessions = new();
+            }
+            catch (JsonException)
+            {
+                throw new JsonException("The JSON file is corrupted!");
+            }
         }
 
-        private void SaveCurrentSessions()
+        public void SaveCurrentSessions()
         {
+            if (!File.Exists(_usedJson))
+                File.Create(_usedJson);
+
             JsonHandler.SaveTo(_usedJson, _studySessions);
         }
 
