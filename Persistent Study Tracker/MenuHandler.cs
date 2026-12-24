@@ -62,7 +62,7 @@ namespace Persistent_Study_Tracker
             Console.WriteLine("New session record: ");
 
             topic = ReadTopic();
-            startTime = ReadSessionStart();
+            startTime = ReadDateTime();
             duration = ReadSessionDuration();
             notes = ReadSessionNotes();
 
@@ -123,7 +123,11 @@ namespace Persistent_Study_Tracker
 
         private string GetSessionsFilteredByDate()
         {
-            throw new NotImplementedException("Filtering by date range is not implemented yet!");
+            DateTimeOffset start = ReadDateTime(message: "Enter filter start date and time (yyyy-MM-dd HH:mm): ");
+            DateTimeOffset end = ReadDateTime(message: "Enter filter end date and time (yyyy-MM-dd HH:mm): ");
+
+            string result = StudySessionReporter.ListFilteredByDateSessions(_manager.GetSessionsDictionaryCopy(), start, end);
+            return result;
         }
 
         public void ViewSessionsSummary()
@@ -205,7 +209,7 @@ namespace Persistent_Study_Tracker
         private StudySession PerformChange(StudySession session, int option) => option switch
         {
             1 => session with { Topic = ReadTopic() },
-            2 => session with { StartedAt = ReadSessionStart() },
+            2 => session with { StartedAt = ReadDateTime() },
             3 => session with { DurationMinutes = ReadSessionDuration() },
             4 => session with { Notes = ReadSessionNotes() },
             _ => session
@@ -224,14 +228,16 @@ namespace Persistent_Study_Tracker
             return topic;
         }
 
-        private DateTimeOffset ReadSessionStart()
+        private DateTimeOffset ReadDateTime(
+            string message = "Enter session start time (yyyy-MM-dd HH:mm): ", 
+            string errMessage = "Invalid date format. Please enter a valid date (yyyy-MM-dd HH:mm): ")
         {
             DateTimeOffset startTime;
-            Console.Write("Enter session start time (yyyy-MM-dd HH:mm): ");
+            Console.Write(message);
             string dateInput = Console.ReadLine() ?? string.Empty;
             while (!DateTimeOffset.TryParseExact(dateInput, "yyyy-MM-dd HH:mm", null, System.Globalization.DateTimeStyles.None, out startTime))
             {
-                Console.Write("Invalid date format. Please enter a valid date (yyyy-MM-dd HH:mm): ");
+                Console.Write(errMessage);
                 dateInput = Console.ReadLine() ?? string.Empty;
             }
 
