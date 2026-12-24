@@ -46,7 +46,9 @@ namespace Json_Handler
 
         public static void SaveTo(string path, Dictionary<int, StudySession> studySessions)
         {
-            string? rollback = File.Exists(path) ? File.ReadAllText(path) : null;
+            string rollbackPath = Path.Combine(Directory.GetParent(path).FullName, "study-session-copy.json");
+
+            File.Copy(path, rollbackPath, overwrite: true);
 
             try
             {
@@ -55,8 +57,12 @@ namespace Json_Handler
             }
             catch
             {
-                File.WriteAllText(path, rollback);
+                File.Copy(rollbackPath, path, overwrite: true);
                 throw;
+            } 
+            finally
+            {
+                File.Delete(rollbackPath);
             }
         }
     }
