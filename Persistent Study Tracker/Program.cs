@@ -11,8 +11,8 @@
             if (string.IsNullOrWhiteSpace(path))
             {
                 path = Path.Combine(AppContext.BaseDirectory, "Data", "study_sessions.json");
-                Directory.CreateDirectory("Data");
             }
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
             MenuHandler menuHandler = new MenuHandler(path);
             menuHandler.MainMenu();
