@@ -13,6 +13,9 @@ namespace Study_Session_Package
                          orderby session.StartedAt, session.ID
                          select session.ToString();
             
+            if(result.Count() == 0)
+                return "No sessions recorded yet.";
+
             return string.Join(Environment.NewLine, result);
         }
 

@@ -51,6 +51,8 @@ namespace Persistent_Study_Tracker
 
         private void RecordNewSession()
         {
+            Console.Clear();
+
             string topic;
             DateTimeOffset startTime;
             uint duration;
@@ -73,6 +75,8 @@ namespace Persistent_Study_Tracker
 
         public void ViewSessions()
         {
+            Console.Clear();
+
             MenuDisplayer.DisplayFilteringOptions();
 
             int option = GetNumberInRange(max: 3);
@@ -102,7 +106,7 @@ namespace Persistent_Study_Tracker
         {
             var filters = MenuDisplayer.DisplayTopics(_manager.GetSessionsDictionaryCopy());
 
-            Console.Write("Enter desired filters ids separated with whitespace. Empty input will display all the topics: ");
+            Console.Write("Enter desired filters ids separated with whitespace. Empty or invalid input will display all the topics: ");
             string input = Console.ReadLine() ?? string.Empty;
 
             var filterIds = input.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
@@ -124,6 +128,8 @@ namespace Persistent_Study_Tracker
 
         public void ViewSessionsSummary()
         {
+            Console.Clear();
+
             string result = StudySessionReporter.GetSummaryString(_manager.GetSessionsDictionaryCopy());
 
             Console.WriteLine(result);
@@ -134,21 +140,11 @@ namespace Persistent_Study_Tracker
 
         public void EditSession()
         {
-            int id;
-            StudySession? session = null;
+            Console.Clear();
 
-            Console.WriteLine(GetAllSessions());
+            StudySession? session = ChooseSession();
 
-            Console.WriteLine();
-            Console.Write("Enter ID of the session you would like to change or 0 to return to the Main Menu: ");
-            string input = Console.ReadLine() ?? string.Empty;
-            while (!int.TryParse(input, out id) || (id != 0 && !_manager.TryGetSingleSession(id, out session)))
-            {
-                Console.Write("Invalid input. Please enter a valid session ID or 0 to return to the Main Menu: ");
-                input = Console.ReadLine() ?? string.Empty;
-            }
-
-            if (id == 0 || session is null)
+            if (session is null)
                 return;
 
             Console.Clear();
@@ -165,8 +161,40 @@ namespace Persistent_Study_Tracker
         }
         public void DeleteSession()
         {
+            Console.Clear();
 
+            StudySession? session = ChooseSession();
+
+            if (session is null)
+                return;
+
+            _manager.DeleteExistingSession(session.ID);
+
+            Console.WriteLine($"The session {session.ID} was deleted!");
+            MainMenuReturnRequest();
         }   
+
+        private StudySession? ChooseSession()
+        {
+            int id;
+            StudySession? session = null;
+
+            Console.WriteLine(GetAllSessions());
+
+            Console.WriteLine();
+            Console.Write("Enter ID of the session you would like to change or 0 to return to the Main Menu: ");
+            string input = Console.ReadLine() ?? string.Empty;
+            while (!int.TryParse(input, out id) || (id != 0 && !_manager.TryGetSingleSession(id, out session)))
+            {
+                Console.Write("Invalid input. Please enter a valid session ID or 0 to return to the Main Menu: ");
+                input = Console.ReadLine() ?? string.Empty;
+            }
+
+            if (id == 0 || session is null)
+                return null;
+
+            return session;
+        }
 
         public void ExitApp()
         {

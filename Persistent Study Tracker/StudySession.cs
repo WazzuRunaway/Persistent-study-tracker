@@ -71,5 +71,11 @@ namespace Study_Session_Package
             DurationMinutes = durationMinutes;
             Notes = notes;
         }
+
+        public override string ToString()
+        {
+            return $"{ID}. Topic: {Topic}, Started at: {StartedAt:yyyy-MM-dd HH:mm}, Duration: {DurationMinutes} minutes" + Environment.NewLine + 
+                (string.IsNullOrWhiteSpace(Notes) ? "No additional notes" : $"Notes: {Notes}") + Environment.NewLine;
+        }
     }
 }
