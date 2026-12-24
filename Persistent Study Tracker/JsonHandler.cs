@@ -6,7 +6,7 @@ using System.Text.Json;
 
 namespace Json_Handler
 {
-    internal class JsonHandler
+    internal static class JsonHandler
     {
         public static Dictionary<int, StudySession> ReadFrom(string path, out int corruptedEntries)
         {

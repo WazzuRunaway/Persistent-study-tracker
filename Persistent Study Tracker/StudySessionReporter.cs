@@ -50,6 +50,7 @@ namespace Study_Session_Package
 
             StringBuilder summary = new StringBuilder(capacity: 200);
 
+            summary.Append("Study summary:" + Environment.NewLine);
             summary.Append($"Total sessions: {sessions.Count}" + Environment.NewLine);
             summary.Append($"Total study minutes: {sessions.Values.Sum(session => session.DurationMinutes)}" + Environment.NewLine);
             summary.Append("Total duration for each topic:" + Environment.NewLine);

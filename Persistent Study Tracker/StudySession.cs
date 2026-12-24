@@ -55,7 +55,7 @@ namespace Study_Session_Package
             get => _notes;
             init
             {
-                if (value is null)
+                if (string.IsNullOrWhiteSpace(value))
                     _notes = "";
                 else
                     _notes = value;
