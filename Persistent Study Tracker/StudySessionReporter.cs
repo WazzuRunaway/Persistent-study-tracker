@@ -8,12 +8,12 @@ namespace Study_Session_Package
     {
         public static string ListSessions(Dictionary<int, StudySession> sessions, Predicate<StudySession> filter)
         {
-            var result = from session in sessions.Values
+            var result = (from session in sessions.Values
                          where filter(session)
                          orderby session.StartedAt, session.ID
-                         select session.ToString();
+                         select session.ToString()).ToList();
             
-            if(result.Count() == 0)
+            if(result.Count == 0)
                 return "No sessions recorded yet.";
 
             return string.Join(Environment.NewLine, result);

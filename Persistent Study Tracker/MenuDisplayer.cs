@@ -52,7 +52,7 @@ namespace Persistent_Study_Tracker
 
             Console.WriteLine("Available topics:");
             
-            var sortedTopics = topics.OrderBy(topic => topic, StringComparer.OrdinalIgnoreCase).Select(topic => topic.ToLower()).ToList();
+            var sortedTopics = topics.OrderBy(topic => topic, StringComparer.OrdinalIgnoreCase).Select(topic => topic.ToLowerInvariant()).ToList();
 
             for(int i = 0; i < sortedTopics.Count; i++)
                 Console.WriteLine($"{i + 1}. {sortedTopics[i]}");

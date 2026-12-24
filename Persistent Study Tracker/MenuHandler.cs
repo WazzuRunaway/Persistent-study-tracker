@@ -200,7 +200,6 @@ namespace Persistent_Study_Tracker
         {
             _manager.SaveCurrentSessions();
             Console.WriteLine("Exiting the application...");
-            Environment.Exit(0);
         }
 
         private StudySession PerformChange(StudySession session, int option) => option switch
