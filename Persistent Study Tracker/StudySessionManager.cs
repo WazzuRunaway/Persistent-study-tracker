@@ -13,8 +13,6 @@ namespace Study_Session_Package
 
         private Dictionary<int, StudySession> _studySessions;
 
-        public event Action OnStudySessionsChange;
-
         public StudySessionManager(string jsonPath)
         {
             _usedJson = jsonPath;
@@ -23,9 +21,6 @@ namespace Study_Session_Package
 
             LoadPreviousSessions();
             AdjustNextId();
-
-            OnStudySessionsChange += () => SaveCurrentSessions();
-            OnStudySessionsChange += AdjustNextId;
         }
 
         private void LoadPreviousSessions()
@@ -44,9 +39,18 @@ namespace Study_Session_Package
             }
         }
 
-        public void SaveCurrentSessions()
+        public void SaveCurrentSessions(Dictionary<int, StudySession> candidate)
         {
-            JsonHandler.SaveTo(_usedJson, _studySessions);
+            try
+            {
+                JsonHandler.SaveTo(_usedJson, candidate);
+                _studySessions = candidate;
+                AdjustNextId();
+            } catch (Exception e)
+            {
+                Console.WriteLine("Unable to save! Exception occured. Press any key to continue.");
+                Console.ReadKey();
+            }
         }
 
         private void AdjustNextId()
@@ -61,9 +65,12 @@ namespace Study_Session_Package
         {
             StudySession newSession = new(_nextId, topic, atStarted, durationMinutes, notes);
 
-            _studySessions.Add(_nextId, newSession);
+            var candidate = new Dictionary<int, StudySession>(_studySessions)
+            {
+                { _nextId, newSession }
+            };
 
-            OnStudySessionsChange?.Invoke();
+            SaveCurrentSessions(candidate);
         }
 
         public void ReplaceExistingSession(StudySession newSession)
@@ -71,14 +78,18 @@ namespace Study_Session_Package
             if (!_studySessions.ContainsKey(newSession.ID))
                 throw new ArgumentException("Corresponding session was not found!");
 
-            _studySessions[newSession.ID] = newSession;
-            OnStudySessionsChange?.Invoke();
+            var candidate = new Dictionary<int, StudySession>(_studySessions);
+
+            candidate[newSession.ID] = newSession;
+            SaveCurrentSessions(candidate);
         }
 
         public void DeleteExistingSession(int id)
         {
-            _studySessions.Remove(id);
-            OnStudySessionsChange?.Invoke();
+            var candidate = new Dictionary<int, StudySession>(_studySessions);
+            candidate.Remove(id);
+
+            SaveCurrentSessions(candidate);
         } 
 
         public bool TryDeleteExistingSession(int id)
