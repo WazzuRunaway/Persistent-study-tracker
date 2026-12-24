@@ -46,23 +46,20 @@ namespace Json_Handler
 
         public static void SaveTo(string path, Dictionary<int, StudySession> studySessions)
         {
-            string rollbackPath = Path.Combine(Directory.GetParent(path).FullName, "study-session-copy.json");
+            string toSave = JsonSerializer.Serialize<Dictionary<int, StudySession>>(studySessions);
 
-            File.Copy(path, rollbackPath, overwrite: true);
+            path = Path.GetFullPath(path);
+            
+            string temporaryPath = Path.Combine(Directory.GetParent(path).FullName, Path.GetRandomFileName());
 
             try
             {
-                string toSave = JsonSerializer.Serialize<Dictionary<int, StudySession>>(studySessions);
-                File.WriteAllText(path, toSave);
+                File.WriteAllText(temporaryPath, toSave);
+                File.Move(temporaryPath, path, overwrite: true);
             }
-            catch
-            {
-                File.Copy(rollbackPath, path, overwrite: true);
-                throw;
-            } 
             finally
             {
-                File.Delete(rollbackPath);
+                File.Delete(temporaryPath);
             }
         }
     }
