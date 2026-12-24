@@ -133,6 +133,13 @@ namespace Persistent_Study_Tracker
             DateTimeOffset start = ReadDateTime(message: "Enter filter start date and time (yyyy-MM-dd HH:mm): ");
             DateTimeOffset end = ReadDateTime(message: "Enter filter end date and time (yyyy-MM-dd HH:mm): ");
 
+            while (start >= end)
+            {
+                Console.WriteLine("Filter start should be strictly less than the end. Try again.");
+                start = ReadDateTime(message: "Enter filter start date and time (yyyy-MM-dd HH:mm): ");
+                end = ReadDateTime(message: "Enter filter end date and time (yyyy-MM-dd HH:mm): ");
+            }
+
             string result = StudySessionReporter.ListFilteredByDateSessions(_manager.GetSessionsDictionaryCopy(), start, end);
             return result;
         }
