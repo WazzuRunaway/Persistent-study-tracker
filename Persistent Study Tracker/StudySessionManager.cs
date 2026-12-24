@@ -41,16 +41,9 @@ namespace Study_Session_Package
 
         public void SaveCurrentSessions(Dictionary<int, StudySession> candidate)
         {
-            try
-            {
-                JsonHandler.SaveTo(_usedJson, candidate);
-                _studySessions = candidate;
-                AdjustNextId();
-            } catch (Exception e)
-            {
-                Console.WriteLine("Unable to save! Exception occured. Press any key to continue.");
-                Console.ReadKey();
-            }
+            JsonHandler.SaveTo(_usedJson, candidate);
+            _studySessions = candidate;
+            AdjustNextId();
         }
 
         private void AdjustNextId()

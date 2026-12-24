@@ -9,7 +9,6 @@ namespace Persistent_Study_Tracker
     {
         public static void DisplayMainMenu()
         {
-            Console.Clear();
             Console.WriteLine("Persistent Study Tracker");
             Console.WriteLine("------------------------");
             Console.WriteLine("1. Record a new study session");
@@ -23,7 +22,6 @@ namespace Persistent_Study_Tracker
 
         public static void DisplayEditMenu()
         {
-            Console.Clear();
             Console.WriteLine("Edit Study Session");
             Console.WriteLine("------------------");
             Console.WriteLine("1. Edit topic");

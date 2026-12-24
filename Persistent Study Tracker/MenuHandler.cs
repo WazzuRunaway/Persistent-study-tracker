@@ -18,6 +18,7 @@ namespace Persistent_Study_Tracker
         {
             while (true)
             {
+                Console.Clear();
                 MenuDisplayer.DisplayMainMenu();
                 int option = GetNumberInRange();
 
@@ -66,9 +67,15 @@ namespace Persistent_Study_Tracker
             duration = ReadSessionDuration();
             notes = ReadSessionNotes();
 
-            _manager.RecordNewSession(topic, startTime, duration, notes);
-
-            Console.WriteLine("New session was successfully recorded!");
+            try {
+                _manager.RecordNewSession(topic, startTime, duration, notes);
+                Console.WriteLine("New session was successfully recorded!");
+            } 
+            catch (Exception e)
+            {
+                Console.WriteLine("Error occured while saving the session!" + Environment.NewLine + 
+                    e.Message);
+            }
 
             MainMenuReturnRequest();
         }
@@ -159,7 +166,16 @@ namespace Persistent_Study_Tracker
 
             session = PerformChange(session, option);
 
-            _manager.ReplaceExistingSession(session);
+            try
+            {
+                _manager.ReplaceExistingSession(session);
+                Console.WriteLine($"Session {session.ID} was edited successfully!");
+            } 
+            catch (Exception e)
+            {
+                Console.WriteLine("Error occured while editing session!" + Environment.NewLine + 
+                    e.Message);
+            }
 
             MainMenuReturnRequest();
         }
@@ -172,9 +188,16 @@ namespace Persistent_Study_Tracker
             if (session is null)
                 return;
 
-            _manager.DeleteExistingSession(session.ID);
-
-            Console.WriteLine($"The session {session.ID} was deleted!");
+            try
+            {
+                _manager.DeleteExistingSession(session.ID);
+                Console.WriteLine($"The session {session.ID} was deleted!");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Excpetion occured during session deletion!" + Environment.NewLine +
+                    e.Message);
+            }
             MainMenuReturnRequest();
         }   
 
@@ -202,7 +225,6 @@ namespace Persistent_Study_Tracker
 
         public void ExitApp()
         {
-            _manager.SaveCurrentSessions();
             Console.WriteLine("Exiting the application...");
         }
 
