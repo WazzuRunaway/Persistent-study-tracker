@@ -32,7 +32,7 @@ namespace Tests.Unit
             (1, "Test", StandardDateTime, 1u, "    "),
         };
 
-        public static TheoryData<int, string, DateTimeOffset, uint, string> InvalidSessionCases() => new TheoryData<int, string, DateTimeOffset, uint, string>
+        public static TheoryData<int, string?, DateTimeOffset, uint, string> InvalidSessionCases() => new TheoryData<int, string?, DateTimeOffset, uint, string>
         {
             // Negative ID test
             (-1, "Test", StandardDateTime, 10u, "Test session"),
@@ -63,7 +63,7 @@ namespace Tests.Unit
         [Theory]
         [MemberData(nameof(ValidSessionCases))]
         public static void StudySession_Constructor_AcceptsValidInputs
-            (int id, string topic, DateTimeOffset startedAt, uint duration, string notes)
+            (int id, string topic, DateTimeOffset startedAt, uint duration, string? notes)
         {
 
             var testSession = new StudySession(id, topic, startedAt, duration, notes);
@@ -95,9 +95,9 @@ namespace Tests.Unit
         [Theory]
         [MemberData(nameof(InvalidSessionCases))]
         public static void StudySession_Constructor_ThrowsOnRestrictedInput
-            (int id, string topic, DateTimeOffset startedAt, uint duration, string notes)
+            (int id, string? topic, DateTimeOffset startedAt, uint duration, string notes)
         {
-            Assert.Throws<ArgumentException>(() => new StudySession(id, topic, startedAt, duration, notes));
+            Assert.Throws<ArgumentException>(() => new StudySession(id, topic!, startedAt, duration, notes));
         }
 
         #endregion
