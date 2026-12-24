@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Tests
+namespace Tests.E2E
 {
-    internal class IntegrationTests
+    internal class StudyTrackerTests
     {
     }
 }

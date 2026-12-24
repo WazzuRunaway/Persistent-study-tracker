@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Tests
+namespace Tests.Integration
 {
-    internal class EndToEndTests
+    internal class JsonHandlerTests
     {
     }
 }

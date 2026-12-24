@@ -1,105 +1,24 @@
 ﻿using Xunit;
 using Study_Session_Package;
 
-namespace Tests
+namespace Tests.Unit
 {
-    public class UnitTests
+    public class StudySessionReporterTester
     {
-        public static TheoryData<int, string, DateTimeOffset, uint, string?> ValidSessionCases() => new TheoryData<int, string, DateTimeOffset, uint, string?>
+        #region Data
+        public static Dictionary<int, StudySession> TestDictionary => new Dictionary<int, StudySession>()
         {
-            // Ordinary session test
-            (1, "Test", DateTimeOffset.Now, 10u, "Test session"),
-
-            // Topic name trimming test
-            (1, "   Test      ", DateTimeOffset.Now, 10u, "Test session"),
-
-            // 24 hours duration test
-            (1, "Test", DateTimeOffset.Now, 1440u, "Test session"),
-
-            // Null notes test
-            (1, "Test", DateTimeOffset.Now, 10u, null),
-
-            // Whitespace notes test
-            (1, "Test", DateTimeOffset.Now, 10u, "    "),
+            { 1, new StudySession(1,  "agla",                    DateTimeOffset.Parse("2026-12-12 12:00"), 40u, "Vectors"                   )},
+            { 2, new StudySession(2,  "mathematical analysis",   DateTimeOffset.Parse("2026-12-10 12:20"), 90u                                 )},
+            { 3, new StudySession(3,  "AGLA",                    DateTimeOffset.Parse("2026-12-11 11:00"), 20u, "matrix multiplication"     )},
+            { 4, new StudySession(4,  "MathAn",                  DateTimeOffset.Parse("2026-12-12 18:00"), 13u                              )},
+            { 5, new StudySession(5,  "c# programming",          DateTimeOffset.Parse("2026-12-13 12:40"), 123u, "iterators"                )},
+            { 6, new StudySession(6,  "C# programming",          DateTimeOffset.Parse("2026-12-11 8:00"),  8u, "     "                      )},
+            { 7, new StudySession(7,  "agla",                    DateTimeOffset.Parse("2026-12-11 19:35"), 20u, "Vector fields"             )},
+            { 8, new StudySession(8,  "agla",                    DateTimeOffset.Parse("2026-12-13 8:00"),  35u, null                        )},
+            { 9, new StudySession(9,  "neuroscience",            DateTimeOffset.Parse("2026-12-11 00:00"), 40u, "Intro to human brain"      )},
+            { 10, new StudySession(10, "Quantum mechanics",       DateTimeOffset.Parse("2026-12-12 00:00"), 80u, "Superposition definition"  )},
         };
-
-        public static TheoryData<int, string, DateTimeOffset, uint, string> InvalidSessionCases() => new TheoryData<int, string, DateTimeOffset, uint, string>
-        {
-            // Negative ID test
-            (-1, "Test", DateTimeOffset.Now, 10u, "Test session"),
-
-            // Zero ID test
-            (0, "Test", DateTimeOffset.Now, 10u, "Test session"),
-
-            // Null topic name test
-            (1, null, DateTimeOffset.Now, 10u, "Test session"),
-
-            // Empty topic name test
-            (1, "", DateTimeOffset.Now, 10u, "Test session"),
-
-            // Whitespace topic name test
-            (1, "    ", DateTimeOffset.Now, 10u, "Test session"),
-
-            // Zero duration test
-            (1, "Test", DateTimeOffset.Now, 0u, "Test session"),
-
-            // Over 24 hours duration test
-            (1, "Test", DateTimeOffset.Now, 1441u, "Test session")
-        };
-
-        public static Dictionary<int, StudySession> TestDictionary = new Dictionary<int, StudySession>()
-        {
-            { 1, new StudySession(1, "agla",                    DateTimeOffset.Parse("2026-12-12 12:00"), 40u, "Vectors"              )},
-            { 2, new StudySession(2, "mathematical analysis",   DateTimeOffset.Parse("2026-12-10 12:20"), 90u                         )},
-            { 3, new StudySession(3, "AGLA",                    DateTimeOffset.Parse("2026-12-11 11:00"), 20u, "matrix multiplication")},
-            { 4, new StudySession(4, "MathAn",                  DateTimeOffset.Parse("2026-12-12 18:00"), 13u                         )},
-            { 5, new StudySession(5, "c# programming",          DateTimeOffset.Parse("2026-12-13 12:40"), 123u, "iterators"           )},
-            { 6, new StudySession(6, "C# programming",          DateTimeOffset.Parse("2026-12-11 8:00"),  8u, "     "                 )},
-            { 7, new StudySession(7, "agla",                    DateTimeOffset.Parse("2026-12-11 19:35"), 20u, "Vector fields"        )},
-            { 8, new StudySession(8, "agla",                    DateTimeOffset.Parse("2026-12-13 8:00"),  35u, null                   )}
-        };
-
-
-        #region StudySession constructor tests
-        [Theory]
-        [MemberData(nameof(ValidSessionCases))]
-        public static void StudySession_Constructor_Accepts24HoursDuration
-            (int id, string topic, DateTimeOffset startedAt, uint duration, string notes)
-        {
-
-            var testSession = new StudySession(id, topic, startedAt, duration, notes);
-
-            Assert.Equal(id, testSession.ID);
-            Assert.Equal(topic.Trim(), testSession.Topic);
-            Assert.Equal(startedAt, testSession.StartedAt);
-            Assert.Equal(duration, testSession.DurationMinutes);
-            Assert.Equal(string.IsNullOrWhiteSpace(notes) ? "" : notes, testSession.Notes);
-        }
-
-        [Fact]
-        public static void StudySession_Constructor_WorksWithoutNotes()
-        {
-            int id = 1;
-            string topic = "Test";
-            DateTimeOffset startedAt = DateTimeOffset.Now;
-            uint duration = 10u;
-
-            var testSession = new StudySession(id, topic, startedAt, duration);
-
-            Assert.Equal(id, testSession.ID);
-            Assert.Equal(topic, testSession.Topic);
-            Assert.Equal(startedAt, testSession.StartedAt);
-            Assert.Equal(duration, testSession.DurationMinutes);
-            Assert.Equal("", testSession.Notes);
-        }
-
-        [Theory]
-        [MemberData(nameof(InvalidSessionCases))]
-        public static void StudySession_Constructor_ThrowsOnRestrictedInput
-            (int id, string topic, DateTimeOffset startedAt, uint duration, string notes)
-        {
-            Assert.Throws<ArgumentException>(() => new StudySession(id, topic, startedAt, duration, notes));
-        }
 
         #endregion
 
@@ -113,12 +32,16 @@ namespace Tests
             string expected =
                 "2. Topic: mathematical analysis, Started at: 2026-12-10 12:20, Duration: 90 minutes" + Environment.NewLine +
                 "No additional notes" + Environment.NewLine + Environment.NewLine +
+                "9. Topic: neuroscience, Started at: 2026-12-11 00:00, Duration: 40 minutes" + Environment.NewLine +
+                "Notes: Intro to human brain" + Environment.NewLine + Environment.NewLine +
                 "6. Topic: C# programming, Started at: 2026-12-11 08:00, Duration: 8 minutes" + Environment.NewLine +
                 "No additional notes" + Environment.NewLine + Environment.NewLine +
                 "3. Topic: AGLA, Started at: 2026-12-11 11:00, Duration: 20 minutes" + Environment.NewLine +
                 "Notes: matrix multiplication" + Environment.NewLine + Environment.NewLine +
                 "7. Topic: agla, Started at: 2026-12-11 19:35, Duration: 20 minutes" + Environment.NewLine +
                 "Notes: Vector fields" + Environment.NewLine + Environment.NewLine +
+                "10. Topic: Quantum mechanics, Started at: 2026-12-12 00:00, Duration: 80 minutes" + Environment.NewLine +
+                "Notes: Superposition definition" + Environment.NewLine + Environment.NewLine +
                 "1. Topic: agla, Started at: 2026-12-12 12:00, Duration: 40 minutes" + Environment.NewLine +
                 "Notes: Vectors" + Environment.NewLine + Environment.NewLine +
                 "4. Topic: MathAn, Started at: 2026-12-12 18:00, Duration: 13 minutes" + Environment.NewLine +
@@ -169,7 +92,10 @@ namespace Tests
         public static void StudySessionReporter_ListsFilteredByDateSessionsCorrectlyForTestDictionary()
         {
             var dictionary = TestDictionary;
-            string expected = "6. Topic: C# programming, Started at: 2026-12-11 08:00, Duration: 8 minutes" + Environment.NewLine +
+            string expected =
+                "9. Topic: neuroscience, Started at: 2026-12-11 00:00, Duration: 40 minutes" + Environment.NewLine +
+                "Notes: Intro to human brain" + Environment.NewLine + Environment.NewLine +
+                "6. Topic: C# programming, Started at: 2026-12-11 08:00, Duration: 8 minutes" + Environment.NewLine +
                 "No additional notes" + Environment.NewLine + Environment.NewLine +
                 "3. Topic: AGLA, Started at: 2026-12-11 11:00, Duration: 20 minutes" + Environment.NewLine +
                 "Notes: matrix multiplication" + Environment.NewLine + Environment.NewLine +
@@ -211,6 +137,17 @@ namespace Tests
             Assert.Equal(expected, listed);
         }
 
+        [Fact]
+        public static void StudySessionReporter_ThrowsForStartMoreThanEndDateRange()
+        {
+            DateTimeOffset start = DateTimeOffset.Parse("2026-12-12 12:00");
+            DateTimeOffset end = DateTimeOffset.Parse("2026-12-11 12:00");
+
+            Assert.Throws<ArgumentException>(
+                () => StudySessionReporter.ListFilteredByDateSessions(TestDictionary, start, end)
+            );
+        }
+
         #endregion
 
         #region Summaries
@@ -234,12 +171,14 @@ namespace Tests
             var dictionary = TestDictionary;
 
             string expected = "Study summary:" + Environment.NewLine +
-                "Total sessions: 8" + Environment.NewLine +
-                "Total study minutes: 349" + Environment.NewLine +
+                "Total sessions: 10" + Environment.NewLine +
+                "Total study minutes: 469" + Environment.NewLine +
                 "Total duration for each topic:" + Environment.NewLine +
                 " - c# programming: 131 minutes" + Environment.NewLine +
                 " - agla: 115 minutes" + Environment.NewLine +
                 " - mathematical analysis: 90 minutes" + Environment.NewLine +
+                " - quantum mechanics: 80 minutes" + Environment.NewLine +
+                " - neuroscience: 40 minutes" + Environment.NewLine +
                 " - mathan: 13 minutes" + Environment.NewLine;
 
             string summary = StudySessionReporter.GetSummaryString(dictionary);
@@ -250,5 +189,6 @@ namespace Tests
         #endregion
 
         #endregion
+
     }
 }
