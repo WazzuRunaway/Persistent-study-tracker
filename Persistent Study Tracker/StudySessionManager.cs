@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Text;
 using System.Text.Json;
 using Json_Handler;
@@ -39,7 +40,7 @@ namespace Study_Session_Package
             }
         }
 
-        public void SaveCurrentSessions(Dictionary<int, StudySession> candidate)
+        private void SaveCurrentSessions(Dictionary<int, StudySession> candidate)
         {
             JsonHandler.SaveTo(_usedJson, candidate);
             _studySessions = candidate;

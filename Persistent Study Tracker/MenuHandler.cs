@@ -171,6 +171,11 @@ namespace Persistent_Study_Tracker
 
             int option = GetNumberInRange(max: 5);
 
+            if (option == 5)
+            {
+                return;
+            }
+
             session = PerformChange(session, option);
 
             try
