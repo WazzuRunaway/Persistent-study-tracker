@@ -3,7 +3,7 @@ using Study_Session_Package;
 
 namespace Tests.Unit
 {
-    public class StudySessionReporterTester
+    public class StudySessionReporterTests
     {
         #region Data
         public static Dictionary<int, StudySession> TestDictionary => new Dictionary<int, StudySession>()
