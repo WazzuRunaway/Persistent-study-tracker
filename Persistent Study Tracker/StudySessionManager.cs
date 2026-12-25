@@ -54,9 +54,9 @@ namespace Study_Session_Package
                 _nextId = _studySessions.Keys.Max() + 1;
         }
 
-        public void RecordNewSession(string topic, DateTimeOffset atStarted, uint durationMinutes, string? notes = null)
+        public void RecordNewSession(string topic, DateTimeOffset startedAt, uint durationMinutes, string? notes = null)
         {
-            StudySession newSession = new(_nextId, topic, atStarted, durationMinutes, notes);
+            StudySession newSession = new(_nextId, topic, startedAt, durationMinutes, notes);
 
             var candidate = new Dictionary<int, StudySession>(_studySessions)
             {
@@ -80,7 +80,9 @@ namespace Study_Session_Package
         public void DeleteExistingSession(int id)
         {
             var candidate = new Dictionary<int, StudySession>(_studySessions);
-            candidate.Remove(id);
+
+            if (!candidate.Remove(id))
+                throw new ArgumentException("Session you are trying to delete was not found!");
 
             SaveCurrentSessions(candidate);
         } 

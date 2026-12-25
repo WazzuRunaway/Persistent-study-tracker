@@ -32,9 +32,9 @@ namespace Tests.Integration
         [Fact]
         public static void JsonHandler_SaveToAndReadFrom_WorksCorrectly()
         {
-            var dir = Directory.CreateDirectory("TestData");
+            using var dir = new TemporaryDirectory();
 
-            string testPath = Path.Combine(dir.FullName, "TestData");
+            string testPath = Path.Combine(dir.FullPath, "TestData");
 
             Json_Handler.JsonHandler.SaveTo(testPath, TestDictionary);
 
@@ -48,8 +48,6 @@ namespace Tests.Integration
                 Assert.True(readDictionary.ContainsKey(key));
                 Assert.Equal(TestDictionary[key], readDictionary[key]);
             }
-
-            Directory.Delete(dir.FullName, recursive: true);
         }
 
         #endregion
@@ -59,21 +57,19 @@ namespace Tests.Integration
         [Fact]
         public static void JsonHandler_ReadFrom_ThrowsOnCorruptedJson()
         {
-            var dir = Directory.CreateDirectory("TestData");
-            string testPath = Path.Combine(dir.FullName, "TestData");
+            using var dir = new TemporaryDirectory();
+            string testPath = Path.Combine(dir.FullPath, "TestData");
 
             File.WriteAllText(testPath, "This is not a valid JSON!");
 
             Assert.Throws<JsonException>(() => Json_Handler.JsonHandler.ReadFrom(testPath, out int corruptedEntries));
-            
-            Directory.Delete(dir.FullName, recursive: true);
         }
 
         [Fact]
         public static void JsonHandler_ReadFrom_HandlesCorruptedEntries()
         {
-            var dir = Directory.CreateDirectory("TestData");
-            string testPath = Path.Combine(dir.FullName, "TestData");
+            using var dir = new TemporaryDirectory();
+            string testPath = Path.Combine(dir.FullPath, "TestData");
 
             var corruptedDictionary = new Dictionary<int, StudySession>(TestDictionary);
 
@@ -105,7 +101,6 @@ namespace Tests.Integration
                 Assert.True(readDictionary.ContainsKey(key));
                 Assert.Equal(TestDictionary[key], readDictionary[key]);
             }
-            Directory.Delete(dir.FullName, recursive: true);
         }
 
         #endregion
@@ -115,8 +110,8 @@ namespace Tests.Integration
         [Fact]
         public static void JsonHandler_SaveTo_OverwritesExistingFile()
         {
-            var dir = Directory.CreateDirectory("TestData");
-            string testPath = Path.Combine(dir.FullName, "TestData");
+            using var dir = new TemporaryDirectory();
+            string testPath = Path.Combine(dir.FullPath, "TestData");
             Json_Handler.JsonHandler.SaveTo(testPath, TestDictionary);
 
             var modifiedDictionary = new Dictionary<int, StudySession>(TestDictionary);
@@ -149,13 +144,12 @@ namespace Tests.Integration
                 Assert.True(readDictionary.ContainsKey(key));
                 Assert.Equal(modifiedDictionary[key], readDictionary[key]);
             }
-            Directory.Delete(dir.FullName, recursive: true);
         }
 
         [Fact]
         public static void JsonHandler_SaveTo_ThrowsOnInvalidPath()
         {
-            var invalidPath = Path.Combine("TestData", "NonExistentDirectory", "TestData");
+            var invalidPath = Path.Combine("JsonHandlerTestData", "NonExistentDirectory", "TestData");
             Assert.Throws<DirectoryNotFoundException>(() => Json_Handler.JsonHandler.SaveTo(invalidPath, TestDictionary));
         }   
 
