@@ -8,6 +8,8 @@
 
             string path = Console.ReadLine();
 
+            path = Path.GetFullPath(path);
+
             if (string.IsNullOrWhiteSpace(path))
             {
                 path = Path.Combine(AppContext.BaseDirectory, "Data", "study_sessions.json");
