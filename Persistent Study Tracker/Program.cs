@@ -8,12 +8,14 @@
 
             string path = Console.ReadLine();
 
-            path = Path.GetFullPath(path);
 
             if (string.IsNullOrWhiteSpace(path))
             {
                 path = Path.Combine(AppContext.BaseDirectory, "Data", "study_sessions.json");
             }
+
+            path = Path.GetFullPath(path);
+            
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
             MenuHandler menuHandler = new MenuHandler(path);
