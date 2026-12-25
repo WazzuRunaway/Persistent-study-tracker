@@ -291,6 +291,54 @@ namespace Tests.Integration
 
         #endregion
 
+        #region Saving reliability tests
+
+        [Fact]
+        public static void StudySessionManager_DoesNotDeleteJsonContentsOnUnsuccessfulSave()
+        {
+            using var dir = new TemporaryDirectory();
+
+            string storage = Path.Combine(dir.FullPath, "Storage");
+            Directory.CreateDirectory(storage);
+
+            string path = Path.Combine(storage, "test.json");
+            File.WriteAllText(path, JsonTestData);
+
+            var manager = new StudySessionManager(path);
+
+            var previousState = manager.GetSessionsDictionaryCopy();
+
+            // Make the original storage path unavailable.
+            Directory.Move(storage, Path.Combine(dir.FullPath, "Backup"));
+
+            Assert.Throws<DirectoryNotFoundException>(
+                () => manager.RecordNewSession(
+                    topic: "New topic",
+                    startedAt: new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero),
+                    durationMinutes: 60u
+                    )
+                );
+
+            var managerData = manager.GetSessionsDictionaryCopy();
+
+            StudySession[] expectedSessions = new StudySession[]
+            {
+                new StudySession(1, "Test Topic", new DateTimeOffset(2023, 1, 1, 0, 0, 0, TimeSpan.Zero), 60u, "Test notes"),
+                new StudySession(2, "Another Topic", new DateTimeOffset(2023, 1, 2, 0, 0, 0, TimeSpan.Zero), 30u, ""),
+            };
+
+            Assert.Equal(2, managerData.Count);
+            Assert.Equal(expectedSessions[0], managerData[1]);
+            Assert.Equal(expectedSessions[1], managerData[2]);
+            Assert.False(manager.TryGetSingleSession(3, out StudySession result));
+
+            string newPath = Path.Combine(dir.FullPath, "Backup", "test.json");
+
+            Assert.Equal(JsonTestData, File.ReadAllText(newPath));
+        }
+
+        #endregion
+
         #endregion
 
     }
