@@ -46,7 +46,11 @@ namespace Json_Handler
 
         public static void SaveTo(string path, Dictionary<int, StudySession> studySessions)
         {
-            string toSave = JsonSerializer.Serialize<Dictionary<int, StudySession>>(studySessions);
+            var options = new JsonSerializerOptions() {
+                WriteIndented = true
+            };
+
+            string toSave = JsonSerializer.Serialize<Dictionary<int, StudySession>>(studySessions, options);
 
             path = Path.GetFullPath(path);
             
