@@ -225,6 +225,7 @@ dotnet test
 - Initialization without an existing storage file.
 - Persistent creation, editing, and deletion.
 - Invalid session identifiers.
+- Unsuccessfull json saving.
 
 Integration tests use isolated temporary directories and automatic resource cleanup through `IDisposable`.
 
